@@ -246,3 +246,13 @@
     display: none;
   }
 }
+
+.drawer[open] {
+  animation: drawer-in 0.22s ease;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}

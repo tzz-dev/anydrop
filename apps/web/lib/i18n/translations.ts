@@ -47,6 +47,7 @@ export interface Dictionary {
   renameDevice: string;
   renameSave: string;
   renameCancel: string;
+  close: string;
   incomingQueued: (count: number) => string;
   incomingAcceptAll: (count: number) => string;
   incomingRejectAll: (count: number) => string;
@@ -139,6 +140,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     renameDevice: "修改设备名称",
     renameSave: "保存",
     renameCancel: "取消",
+    close: "关闭",
     incomingQueued: (count) => `还有 ${count} 个文件等待确认`,
     incomingAcceptAll: (count) => `全部接受 (${count})`,
     incomingRejectAll: (count) => `全部拒绝 (${count})`,
@@ -148,7 +150,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     transferRemaining: (time) => `剩余 ${time}`,
     sectionPeersPrivate: "私密房间里的设备",
     peersEmptyPrivateTitle: "房间里还没有其他设备",
-    peersEmptyPrivateHint: "把下面的链接或二维码发给想连接的设备,对方打开后会出现在这里",
+    peersEmptyPrivateHint: "点右上角的房间按钮,把链接或二维码发给想连接的设备,对方打开后会出现在这里",
     peersNoticePrivate: "只有拿到房间链接的人才能加入。不要把它公开发布。",
     youLabel: "你",
     stageFound: (count) => `找到 ${count} 台设备`,
@@ -235,6 +237,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     renameDevice: "Rename this device",
     renameSave: "Save",
     renameCancel: "Cancel",
+    close: "Close",
     incomingQueued: (count) => `${count} more waiting for your answer`,
     incomingAcceptAll: (count) => `Accept all (${count})`,
     incomingRejectAll: (count) => `Reject all (${count})`,
@@ -244,7 +247,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     transferRemaining: (time) => `${time} left`,
     sectionPeersPrivate: "Devices in the private room",
     peersEmptyPrivateTitle: "No other devices in this room yet",
-    peersEmptyPrivateHint: "Send the link or QR code below to the device you want to connect; it appears here once opened",
+    peersEmptyPrivateHint: "Open the room button at the top right and send the link or QR code to the device you want to connect; it appears here once opened",
     peersNoticePrivate: "Only people with the room link can join. Do not post it publicly.",
     youLabel: "You",
     stageFound: (count) => (count === 1 ? "Found 1 device" : `Found ${count} devices`),
@@ -331,6 +334,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     renameDevice: "デバイス名を変更",
     renameSave: "保存",
     renameCancel: "キャンセル",
+    close: "閉じる",
     incomingQueued: (count) => `ほかに ${count} 件が確認待ちです`,
     incomingAcceptAll: (count) => `すべて承諾 (${count})`,
     incomingRejectAll: (count) => `すべて拒否 (${count})`,
@@ -340,7 +344,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
     transferRemaining: (time) => `残り ${time}`,
     sectionPeersPrivate: "プライベートルームのデバイス",
     peersEmptyPrivateTitle: "このルームにはまだ他のデバイスがいません",
-    peersEmptyPrivateHint: "下のリンクか QR コードを接続したいデバイスに送ってください。開くとここに表示されます",
+    peersEmptyPrivateHint: "右上のルームボタンを開き、リンクか QR コードを接続したいデバイスに送ってください。開くとここに表示されます",
     peersNoticePrivate: "ルームのリンクを知っている人だけが参加できます。公開しないでください。",
     youLabel: "あなた",
     stageFound: (count) => `${count} 台のデバイスが見つかりました`,

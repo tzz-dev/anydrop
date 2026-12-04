@@ -5,7 +5,6 @@ import { useI18n } from "@/lib/i18n/context";
 import { buildRoomLink, formatRoomCode, normalizeRoomCode } from "@/lib/privateRoom";
 import QrCode from "./QrCode";
 import Button from "./ui/Button";
-import Card from "./ui/Card";
 import { Input } from "./ui/Field";
 
 export default function PrivateRoomPanel({
@@ -40,8 +39,7 @@ export default function PrivateRoomPanel({
 
   if (!roomCode) {
     return (
-      <Card className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">{t.privateTitle}</h2>
+      <div className="flex flex-col gap-4">
         <p className="text-sm text-muted">{t.privateIntro}</p>
         <div>
           <Button variant="primary" onClick={onCreate}>
@@ -83,7 +81,7 @@ export default function PrivateRoomPanel({
             </p>
           )}
         </form>
-      </Card>
+      </div>
     );
   }
 
@@ -100,19 +98,12 @@ export default function PrivateRoomPanel({
   };
 
   return (
-    <Card tone="accent" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">
-          {t.privateTitle} · <span className="font-mono">{formatRoomCode(roomCode)}</span>
-        </h2>
-        <Button variant="danger" size="sm" className="shrink-0" onClick={onLeave}>
-          {t.privateLeave}
-        </Button>
-      </div>
+    <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">{t.privateActiveIntro}</p>
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+      <p className="text-center font-mono text-2xl font-semibold tracking-wider">{formatRoomCode(roomCode)}</p>
+      <div className="flex flex-col items-center gap-3">
         <QrCode value={link} label={t.privateQrLabel} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch">
+        <div className="flex w-full min-w-0 flex-col gap-2">
           <label htmlFor="room-link" className="text-xs text-muted">
             {t.privateLinkLabel}
           </label>
@@ -130,6 +121,11 @@ export default function PrivateRoomPanel({
           </div>
         </div>
       </div>
-    </Card>
+      <div className="border-t border-line pt-4">
+        <Button variant="danger" onClick={onLeave}>
+          {t.privateLeave}
+        </Button>
+      </div>
+    </div>
   );
 }

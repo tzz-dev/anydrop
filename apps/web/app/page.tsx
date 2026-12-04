@@ -22,8 +22,9 @@ import ConnectionStatus from "@/components/ConnectionStatus";
 import PrivateRoomPanel from "@/components/PrivateRoomPanel";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import Drawer from "@/components/ui/Drawer";
 import { usePeerLinks } from "@/lib/peerLinks";
-import { generateRoomCode, getRoomCode, setRoomCode, subscribeRoomCode } from "@/lib/privateRoom";
+import { formatRoomCode, generateRoomCode, getRoomCode, setRoomCode, subscribeRoomCode } from "@/lib/privateRoom";
 
 function getServerIdentitySnapshot(): Identity | null {
   return null;
@@ -46,6 +47,7 @@ export default function Page() {
 
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
   const [stagedText, setStagedText] = useState<StagedText | null>(null);
+  const [drawer, setDrawer] = useState<"room" | "faq" | null>(null);
 
   // Derived rather than synced via an effect: if the selected peer left the
   // room, it simply won't be found here and every consumer below treats that
@@ -73,16 +75,37 @@ export default function Page() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 pb-80 sm:px-6 sm:py-8 lg:pb-8">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Logo />
             <h1 className="text-2xl font-semibold">anydrop</h1>
           </div>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant={roomCode ? "soft" : "secondary"}
+              size="sm"
+              aria-label={t.privateTitle}
+              onClick={() => setDrawer("room")}
+              className={roomCode ? "bg-accent-soft font-mono" : undefined}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+              {roomCode ? formatRoomCode(roomCode) : <span className="hidden sm:inline">{t.privateTitle}</span>}
+            </Button>
+            <Button variant="secondary" size="icon" aria-label={t.faqTitle} title={t.faqTitle} onClick={() => setDrawer("faq")}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-[18px]" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+              </svg>
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted">
           <DeviceName name={identity?.displayName ?? null} onRename={renameIdentity} />
+          <LanguageSwitcher />
         </div>
       </header>
 
@@ -107,13 +130,6 @@ export default function Page() {
             />
           </Card>
 
-          <PrivateRoomPanel
-            roomCode={roomCode}
-            onCreate={() => setRoomCode(generateRoomCode())}
-            onJoin={setRoomCode}
-            onLeave={() => setRoomCode(null)}
-          />
-
           {hasActivity && (
             <section aria-labelledby="activity-heading" className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
@@ -130,8 +146,6 @@ export default function Page() {
               <ReceivedTexts texts={transfers.receivedTexts} onDelete={transfers.deleteText} />
             </section>
           )}
-
-          <Faq />
         </div>
 
         <SendPanel
@@ -140,6 +154,25 @@ export default function Page() {
           textBox={<TextSharePanel disabled={!effectiveSelectedConnectionId} staged={stagedText} onSend={transfers.sendText} />}
         />
       </div>
+
+      {/* An incoming offer is modal too, so side panels step aside while one is waiting. */}
+      <Drawer open={drawer === "room" && transfers.incomingOffers.length === 0} onClose={() => setDrawer(null)} title={t.privateTitle}>
+        <PrivateRoomPanel
+          roomCode={roomCode}
+          onCreate={() => setRoomCode(generateRoomCode())}
+          onJoin={(code) => {
+            setRoomCode(code);
+            setDrawer(null);
+          }}
+          onLeave={() => {
+            setRoomCode(null);
+            setDrawer(null);
+          }}
+        />
+      </Drawer>
+      <Drawer open={drawer === "faq" && transfers.incomingOffers.length === 0} onClose={() => setDrawer(null)} title={t.faqTitle}>
+        <Faq />
+      </Drawer>
 
       {pageDragging && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center border-4 border-dashed border-accent/60 bg-accent-soft/60">
