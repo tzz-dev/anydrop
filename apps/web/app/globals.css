@@ -96,3 +96,153 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Device stage: a radar for a few devices. A transfer shows as a line to the
+ * device (dashes march in the direction of the data, dots ride along it) plus a
+ * progress ring around the avatar. State comes from data-link on each element.
+ */
+.stage-link line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.stage-link[data-link="wait"] line {
+  animation: stage-breathe 1.6s ease-in-out infinite;
+}
+.stage-link[data-link="send"] line {
+  stroke-width: 2.5;
+  animation: stage-march 0.7s linear infinite;
+}
+.stage-link[data-link="recv"] line {
+  stroke-width: 2.5;
+  animation: stage-march-reverse 0.7s linear infinite;
+}
+.stage-link[data-link="done"] line {
+  stroke: var(--good);
+  stroke-dasharray: none;
+  stroke-width: 3;
+}
+.stage-link[data-link="fail"] line {
+  stroke: var(--bad);
+  stroke-dasharray: 2 6;
+  stroke-width: 3;
+}
+
+.stage-ring {
+  --p: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.stage-bubble[data-link="wait"] .stage-ring {
+  animation: stage-breathe 1.6s ease-in-out infinite;
+  border-color: var(--accent);
+}
+.stage-bubble[data-link="send"] .stage-ring,
+.stage-bubble[data-link="recv"] .stage-ring {
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0);
+  border-color: transparent;
+}
+.stage-bubble[data-link="done"] .stage-ring {
+  background: var(--good);
+  border-color: transparent;
+}
+.stage-bubble[data-link="fail"] .stage-ring {
+  background: var(--bad);
+  border-color: transparent;
+}
+.stage-bubble[data-link="done"] .stage-badge,
+.stage-bubble[data-link="fail"] .stage-badge {
+  display: block;
+  animation: stage-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.stage-bubble[data-link="done"] .stage-badge {
+  background: var(--good);
+}
+.stage-bubble[data-link="done"] .stage-badge::before {
+  content: "✓";
+}
+.stage-bubble[data-link="fail"] .stage-badge {
+  background: var(--bad);
+}
+.stage-bubble[data-link="fail"] .stage-badge::before {
+  content: "!";
+}
+.stage-bubble {
+  animation: stage-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Grid cards: a thin bar along the bottom edge shows progress. */
+.stage-card[data-link] .stage-mini {
+  display: block;
+  width: calc(var(--p, 0) * 1%);
+  background: var(--accent);
+}
+.stage-card[data-link="idle"] .stage-mini,
+.stage-card:not([data-link]) .stage-mini {
+  display: none;
+}
+.stage-card[data-link="done"] .stage-mini {
+  width: 100%;
+  background: var(--good);
+}
+.stage-card[data-link="fail"] .stage-mini {
+  width: 100%;
+  background: var(--bad);
+}
+
+/* Searching: a slow sweep and ripples while nobody else is around. */
+.stage-sweep {
+  background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70deg);
+  animation: stage-spin 5.5s linear infinite;
+}
+.stage-ripple {
+  border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  animation: stage-ripple 3.2s ease-out infinite;
+}
+
+@keyframes stage-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes stage-ripple {
+  from {
+    width: 24%;
+    height: 24%;
+    opacity: 0.9;
+  }
+  to {
+    width: 98%;
+    height: 98%;
+    opacity: 0;
+  }
+}
+@keyframes stage-march {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+@keyframes stage-march-reverse {
+  to {
+    stroke-dashoffset: 10;
+  }
+}
+@keyframes stage-breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes stage-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-dot,
+  .stage-sweep,
+  .stage-ripple {
+    display: none;
+  }
+}

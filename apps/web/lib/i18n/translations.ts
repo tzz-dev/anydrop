@@ -43,8 +43,6 @@ export interface Dictionary {
   statusConnected: string;
   peersNotice: string;
   sendTo: (name: string) => string;
-  tabFile: string;
-  tabText: string;
   dropOverlay: (name: string) => string;
   renameDevice: string;
   renameSave: string;
@@ -60,6 +58,26 @@ export interface Dictionary {
   peersEmptyPrivateTitle: string;
   peersEmptyPrivateHint: string;
   peersNoticePrivate: string;
+  youLabel: string;
+  stageFound: (count: number) => string;
+  stageSelectHint: string;
+  stageLink: {
+    wait: (name: string) => string;
+    send: (name: string, percent: number) => string;
+    recv: (name: string, percent: number) => string;
+    done: (name: string) => string;
+    fail: (name: string) => string;
+  };
+  stageShort: {
+    wait: string;
+    send: (percent: number) => string;
+    recv: (percent: number) => string;
+    done: string;
+    fail: string;
+  };
+  sectionActivity: string;
+  sendNoTarget: string;
+  sendNoTargetHint: string;
   privateTitle: string;
   privateIntro: string;
   privateCreate: string;
@@ -117,8 +135,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
     statusConnected: "已连接",
     peersNotice: "同一公网 IP 下的所有设备都会出现在这里,请只接受你认识的人发来的内容",
     sendTo: (name) => `发送给 ${name}`,
-    tabFile: "文件",
-    tabText: "文本",
     dropOverlay: (name) => `松开即可发送给 ${name}`,
     renameDevice: "修改设备名称",
     renameSave: "保存",
@@ -134,6 +150,26 @@ export const dictionaries: Record<Locale, Dictionary> = {
     peersEmptyPrivateTitle: "房间里还没有其他设备",
     peersEmptyPrivateHint: "把下面的链接或二维码发给想连接的设备,对方打开后会出现在这里",
     peersNoticePrivate: "只有拿到房间链接的人才能加入。不要把它公开发布。",
+    youLabel: "你",
+    stageFound: (count) => `找到 ${count} 台设备`,
+    stageSelectHint: "点一下设备,再发送文件或文字",
+    stageLink: {
+      wait: (name) => `等待 ${name} 接受…`,
+      send: (name, percent) => `正在发送给 ${name} · ${percent}%`,
+      recv: (name, percent) => `正在接收 ${name} 的文件 · ${percent}%`,
+      done: (name) => `与 ${name} 的传输已完成`,
+      fail: (name) => `与 ${name} 的传输失败`,
+    },
+    stageShort: {
+      wait: "等待接受…",
+      send: (percent) => `发送中 ${percent}%`,
+      recv: (percent) => `接收中 ${percent}%`,
+      done: "已完成",
+      fail: "失败",
+    },
+    sectionActivity: "最近活动",
+    sendNoTarget: "先选择一个设备",
+    sendNoTargetHint: "点击上方的设备后即可发送",
     privateTitle: "私密房间",
     privateIntro: "创建私密房间后,只有拿到链接或二维码的设备才能加入,不在同一网络也可以。进入后你会从附近设备列表中隐身。",
     privateCreate: "创建私密房间",
@@ -195,8 +231,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
     statusConnected: "Connected",
     peersNotice: "Everyone behind the same public IP shows up here. Only accept things from people you know.",
     sendTo: (name) => `Send to ${name}`,
-    tabFile: "Files",
-    tabText: "Text",
     dropOverlay: (name) => `Drop to send to ${name}`,
     renameDevice: "Rename this device",
     renameSave: "Save",
@@ -212,6 +246,26 @@ export const dictionaries: Record<Locale, Dictionary> = {
     peersEmptyPrivateTitle: "No other devices in this room yet",
     peersEmptyPrivateHint: "Send the link or QR code below to the device you want to connect; it appears here once opened",
     peersNoticePrivate: "Only people with the room link can join. Do not post it publicly.",
+    youLabel: "You",
+    stageFound: (count) => (count === 1 ? "Found 1 device" : `Found ${count} devices`),
+    stageSelectHint: "Tap a device, then send a file or text",
+    stageLink: {
+      wait: (name) => `Waiting for ${name} to accept…`,
+      send: (name, percent) => `Sending to ${name} · ${percent}%`,
+      recv: (name, percent) => `Receiving from ${name} · ${percent}%`,
+      done: (name) => `Transfer with ${name} finished`,
+      fail: (name) => `Transfer with ${name} failed`,
+    },
+    stageShort: {
+      wait: "Waiting…",
+      send: (percent) => `Sending ${percent}%`,
+      recv: (percent) => `Receiving ${percent}%`,
+      done: "Done",
+      fail: "Failed",
+    },
+    sectionActivity: "Recent activity",
+    sendNoTarget: "Select a device first",
+    sendNoTargetHint: "Tap a device above to start sending",
     privateTitle: "Private room",
     privateIntro: "In a private room only devices with the link or QR code can join, even on a different network. You also disappear from the nearby device list while inside.",
     privateCreate: "Create a private room",
@@ -273,8 +327,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
     statusConnected: "接続済み",
     peersNotice: "同じグローバル IP を使うデバイスはすべてここに表示されます。知っている相手からのものだけを受け入れてください。",
     sendTo: (name) => `${name} に送信`,
-    tabFile: "ファイル",
-    tabText: "テキスト",
     dropOverlay: (name) => `ドロップして ${name} に送信`,
     renameDevice: "デバイス名を変更",
     renameSave: "保存",
@@ -290,6 +342,26 @@ export const dictionaries: Record<Locale, Dictionary> = {
     peersEmptyPrivateTitle: "このルームにはまだ他のデバイスがいません",
     peersEmptyPrivateHint: "下のリンクか QR コードを接続したいデバイスに送ってください。開くとここに表示されます",
     peersNoticePrivate: "ルームのリンクを知っている人だけが参加できます。公開しないでください。",
+    youLabel: "あなた",
+    stageFound: (count) => `${count} 台のデバイスが見つかりました`,
+    stageSelectHint: "デバイスをタップして、ファイルまたはテキストを送信",
+    stageLink: {
+      wait: (name) => `${name} の承認を待っています…`,
+      send: (name, percent) => `${name} へ送信中 · ${percent}%`,
+      recv: (name, percent) => `${name} から受信中 · ${percent}%`,
+      done: (name) => `${name} との転送が完了しました`,
+      fail: (name) => `${name} との転送に失敗しました`,
+    },
+    stageShort: {
+      wait: "承認待ち…",
+      send: (percent) => `送信中 ${percent}%`,
+      recv: (percent) => `受信中 ${percent}%`,
+      done: "完了",
+      fail: "失敗",
+    },
+    sectionActivity: "最近のアクティビティ",
+    sendNoTarget: "先にデバイスを選択してください",
+    sendNoTargetHint: "上のデバイスをタップすると送信できます",
     privateTitle: "プライベートルーム",
     privateIntro: "プライベートルームには、リンクか QR コードを持つデバイスだけが参加でき、別のネットワークからでも接続できます。参加中は近くのデバイス一覧にも表示されません。",
     privateCreate: "プライベートルームを作成",

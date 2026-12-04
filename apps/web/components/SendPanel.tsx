@@ -1,63 +1,47 @@
 "use client";
 
+import type { PeerInfo } from "@anydrop/protocol";
 import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/cn";
-import Card from "./ui/Card";
+import DeviceAvatar from "./DeviceAvatar";
 
-export type SendTab = "file" | "text";
-
+// The composer for the selected device. Beside the stage on large screens it
+// sticks to the top; on phones it docks to the bottom edge so the thumb can
+// reach it.
 export default function SendPanel({
-  peerName,
-  tab,
-  onTabChange,
-  fileTab,
-  textTab,
+  peer,
+  fileZone,
+  textBox,
 }: {
-  peerName: string | null;
-  tab: SendTab;
-  onTabChange: (tab: SendTab) => void;
-  fileTab: React.ReactNode;
-  textTab: React.ReactNode;
+  peer: PeerInfo | null;
+  fileZone: React.ReactNode;
+  textBox: React.ReactNode;
 }) {
   const { t } = useI18n();
 
-  const tabs: { id: SendTab; label: string }[] = [
-    { id: "file", label: t.tabFile },
-    { id: "text", label: t.tabText },
-  ];
-
   return (
-    <Card>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="min-w-0 truncate text-sm font-medium text-muted">
-          {peerName ? t.sendTo(peerName) : t.sectionSend}
-        </h2>
-        <div role="tablist" className="flex shrink-0 gap-0.5 rounded-full bg-line p-0.5">
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              role="tab"
-              id={`send-tab-${item.id}`}
-              aria-selected={tab === item.id}
-              aria-controls={`send-panel-${item.id}`}
-              onClick={() => onTabChange(item.id)}
-              className={cn(
-                "min-h-9 rounded-full px-3 text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                tab === item.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
+    <aside
+      aria-label={t.sectionSend}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 rounded-t-card border-t border-line bg-surface px-4 pt-3 shadow-card",
+        "pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
+        "lg:sticky lg:inset-x-auto lg:bottom-auto lg:top-4 lg:gap-3 lg:rounded-card lg:border lg:p-5",
+      )}
+    >
+      <div
+        className={cn(
+          "flex min-h-12 items-center gap-3 rounded-2xl border px-3 py-1.5 lg:min-h-14",
+          peer ? "border-accent bg-accent-soft" : "border-line bg-soft",
+        )}
+      >
+        {peer && <DeviceAvatar id={peer.peerId} name={peer.displayName} size="sm" />}
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{peer ? t.sendTo(peer.displayName) : t.sendNoTarget}</p>
+          {!peer && <p className="truncate text-xs text-muted">{t.sendNoTargetHint}</p>}
         </div>
       </div>
-      {/* Both panels stay mounted so a draft survives switching tabs. */}
-      <div role="tabpanel" id="send-panel-file" aria-labelledby="send-tab-file" hidden={tab !== "file"}>
-        {fileTab}
-      </div>
-      <div role="tabpanel" id="send-panel-text" aria-labelledby="send-tab-text" hidden={tab !== "text"}>
-        {textTab}
-      </div>
-    </Card>
+      {fileZone}
+      {textBox}
+    </aside>
   );
 }

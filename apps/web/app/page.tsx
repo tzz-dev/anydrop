@@ -9,18 +9,20 @@ import { canReceiveSize, shouldStreamToDisk } from "@/lib/saveFile";
 import { useI18n } from "@/lib/i18n/context";
 import Logo from "@/components/Logo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import PeerList from "@/components/PeerList";
+import DeviceStage from "@/components/DeviceStage";
 import DropZone from "@/components/DropZone";
 import IncomingTransferDialog from "@/components/IncomingTransferDialog";
 import TransferProgress from "@/components/TransferProgress";
 import TextSharePanel, { type StagedText } from "@/components/TextSharePanel";
 import ReceivedTexts from "@/components/ReceivedTexts";
 import Faq from "@/components/Faq";
-import SendPanel, { type SendTab } from "@/components/SendPanel";
+import SendPanel from "@/components/SendPanel";
 import DeviceName from "@/components/DeviceName";
 import ConnectionStatus from "@/components/ConnectionStatus";
 import PrivateRoomPanel from "@/components/PrivateRoomPanel";
 import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import { usePeerLinks } from "@/lib/peerLinks";
 import { generateRoomCode, getRoomCode, setRoomCode, subscribeRoomCode } from "@/lib/privateRoom";
 
 function getServerIdentitySnapshot(): Identity | null {
@@ -43,7 +45,6 @@ export default function Page() {
   const room = useRoom(identity, roomCode);
 
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
-  const [sendTab, setSendTab] = useState<SendTab>("file");
   const [stagedText, setStagedText] = useState<StagedText | null>(null);
 
   // Derived rather than synced via an effect: if the selected peer left the
@@ -63,13 +64,15 @@ export default function Page() {
   const pageDragging = usePageInput({
     onFiles: (files) => void transfers.sendFiles(files),
     onText: (text) => {
-      setSendTab("text");
       setStagedText({ text, nonce: Date.now() });
     },
   });
 
+  const links = usePeerLinks(transfers.transferList);
+  const hasActivity = transfers.transferList.length > 0 || transfers.receivedTexts.length > 0;
+
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 pb-80 sm:px-6 sm:py-8 lg:pb-8">
       <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -80,55 +83,63 @@ export default function Page() {
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           <DeviceName name={identity?.displayName ?? null} onRename={renameIdentity} />
-          {identity && <ConnectionStatus status={room.status} />}
         </div>
       </header>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-muted">
-          {roomCode ? t.sectionPeersPrivate : t.sectionPeers}
-        </h2>
-        <PeerList
-          peers={room.peers}
-          selectedConnectionId={effectiveSelectedConnectionId}
-          onSelect={setSelectedConnectionId}
-          privateRoom={roomCode !== null}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card aria-labelledby="stage-heading" className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="stage-heading" className="text-base font-semibold">
+                {roomCode ? t.sectionPeersPrivate : t.sectionPeers}
+              </h2>
+              {identity && <ConnectionStatus status={room.status} />}
+            </div>
+            <p className="text-xs text-muted">{roomCode ? t.peersNoticePrivate : t.peersNotice}</p>
+            <DeviceStage
+              peers={room.peers}
+              links={links}
+              selectedConnectionId={effectiveSelectedConnectionId}
+              myName={identity?.displayName ?? null}
+              myPeerId={identity?.peerId ?? null}
+              privateRoom={roomCode !== null}
+              onSelect={setSelectedConnectionId}
+            />
+          </Card>
+
+          <PrivateRoomPanel
+            roomCode={roomCode}
+            onCreate={() => setRoomCode(generateRoomCode())}
+            onJoin={setRoomCode}
+            onLeave={() => setRoomCode(null)}
+          />
+
+          {hasActivity && (
+            <section aria-labelledby="activity-heading" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <h2 id="activity-heading" className="text-base font-semibold">
+                  {t.sectionActivity}
+                </h2>
+                {transfers.hasFinishedTransfers && (
+                  <Button variant="soft" size="sm" onClick={transfers.clearFinished}>
+                    {t.transfersClear}
+                  </Button>
+                )}
+              </div>
+              <TransferProgress transfers={transfers.transferList} onCancel={transfers.cancelTransfer} />
+              <ReceivedTexts texts={transfers.receivedTexts} onDelete={transfers.deleteText} />
+            </section>
+          )}
+
+          <Faq />
+        </div>
+
+        <SendPanel
+          peer={selectedPeer ?? null}
+          fileZone={<DropZone disabled={!effectiveSelectedConnectionId} dragging={pageDragging} onFiles={transfers.sendFiles} />}
+          textBox={<TextSharePanel disabled={!effectiveSelectedConnectionId} staged={stagedText} onSend={transfers.sendText} />}
         />
-        <p className="text-xs text-muted/80">{roomCode ? t.peersNoticePrivate : t.peersNotice}</p>
-      </section>
-
-      <PrivateRoomPanel
-        roomCode={roomCode}
-        onCreate={() => setRoomCode(generateRoomCode())}
-        onJoin={setRoomCode}
-        onLeave={() => setRoomCode(null)}
-      />
-
-      <SendPanel
-        peerName={selectedPeer?.displayName ?? null}
-        tab={sendTab}
-        onTabChange={setSendTab}
-        fileTab={<DropZone disabled={!effectiveSelectedConnectionId} dragging={pageDragging} onFiles={transfers.sendFiles} />}
-        textTab={<TextSharePanel disabled={!effectiveSelectedConnectionId} staged={stagedText} onSend={transfers.sendText} />}
-      />
-
-      <ReceivedTexts texts={transfers.receivedTexts} onDelete={transfers.deleteText} />
-
-      {transfers.transferList.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-muted">{t.sectionTransfers}</h2>
-            {transfers.hasFinishedTransfers && (
-              <Button variant="soft" size="sm" onClick={transfers.clearFinished}>
-                {t.transfersClear}
-              </Button>
-            )}
-          </div>
-          <TransferProgress transfers={transfers.transferList} onCancel={transfers.cancelTransfer} />
-        </section>
-      )}
-
-      <Faq />
+      </div>
 
       {pageDragging && (
         <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center border-4 border-dashed border-accent/60 bg-accent-soft/60">

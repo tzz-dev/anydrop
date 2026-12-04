@@ -39,10 +39,8 @@ export default function ReceivedTexts({
   if (texts.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium text-muted">{t.sectionReceivedTexts}</h2>
-      {/* A live region so screen readers announce newly received text. */}
-      <div role="log" aria-live="polite" className="flex flex-col gap-2">
+    // A live region so screen readers announce newly received text.
+    <div role="log" aria-label={t.sectionReceivedTexts} aria-live="polite" className="flex flex-col gap-2">
         {[...texts].reverse().map((item) => (
           <Card key={item.textId} className="flex items-start justify-between gap-3 p-3 text-sm sm:p-3">
             <div className="min-w-0">
@@ -75,7 +73,6 @@ export default function ReceivedTexts({
             </div>
           </Card>
         ))}
-      </div>
-    </section>
+    </div>
   );
 }

@@ -32,7 +32,7 @@ export default function DropZone({
         }
       }}
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed p-10 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-accent",
+        "flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-[1.5px] border-dashed p-3 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-accent lg:flex-col lg:gap-2 lg:p-6",
         disabled
           ? "cursor-not-allowed border-line text-muted/60"
           : dragging
@@ -52,6 +52,18 @@ export default function DropZone({
           event.target.value = "";
         }}
       />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className={cn("size-6 shrink-0", !disabled && "text-accent")}
+      >
+        <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+      </svg>
       <p className="text-sm font-medium">
         {disabled ? t.dropDisabled : t.dropIdle}
       </p>
