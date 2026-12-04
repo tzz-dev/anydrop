@@ -58,7 +58,7 @@ export default function TextSharePanel({
           }}
           disabled={disabled}
           placeholder={disabled ? t.textPlaceholderDisabled : t.textPlaceholder}
-          className="flex-1 resize-y"
+          className="flex-1 resize-y lg:min-h-24"
           onKeyDown={(event) => {
             // Enter sends, Shift+Enter inserts a newline; ignore Enter that confirms IME input.
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

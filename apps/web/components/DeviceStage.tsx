@@ -161,7 +161,7 @@ export default function DeviceStage({
               >
                 <span
                   className={cn(
-                    "stage-ring relative block size-16 rounded-full border-2 bg-surface p-[3px] group-focus-visible:ring-2 group-focus-visible:ring-accent",
+                    "stage-ring relative block size-16 rounded-full border-2 bg-surface p-1 group-focus-visible:ring-2 group-focus-visible:ring-accent",
                     selected ? "border-accent shadow-[0_0_0_4px_var(--accent-soft)]" : "border-line",
                   )}
                   style={{ "--p": link.percent } as CSSProperties}
