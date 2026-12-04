@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { buildRoomLink, formatRoomCode, normalizeRoomCode } from "@/lib/privateRoom";
 import QrCode from "./QrCode";
+import Button from "./ui/Button";
+import Card from "./ui/Card";
+import { Input } from "./ui/Field";
 
 export default function PrivateRoomPanel({
   roomCode,
@@ -37,16 +40,13 @@ export default function PrivateRoomPanel({
 
   if (!roomCode) {
     return (
-      <section className="flex flex-col gap-3 rounded-2xl border border-black/10 p-4 dark:border-white/10">
-        <h2 className="text-sm font-medium text-black/70 dark:text-white/70">{t.privateTitle}</h2>
-        <p className="text-sm text-black/60 dark:text-white/60">{t.privateIntro}</p>
+      <Card className="flex flex-col gap-3">
+        <h2 className="text-sm font-medium">{t.privateTitle}</h2>
+        <p className="text-sm text-muted">{t.privateIntro}</p>
         <div>
-          <button
-            onClick={onCreate}
-            className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <Button variant="primary" onClick={onCreate}>
             {t.privateCreate}
-          </button>
+          </Button>
         </div>
         <form
           className="flex flex-col gap-1"
@@ -55,11 +55,11 @@ export default function PrivateRoomPanel({
             join();
           }}
         >
-          <label htmlFor="room-code" className="text-xs text-black/50 dark:text-white/50">
+          <label htmlFor="room-code" className="text-xs text-muted">
             {t.privateJoinLabel}
           </label>
           <div className="flex gap-2">
-            <input
+            <Input
               id="room-code"
               value={draft}
               onChange={(event) => {
@@ -71,23 +71,19 @@ export default function PrivateRoomPanel({
               autoCapitalize="characters"
               spellCheck={false}
               aria-invalid={invalid}
-              className="min-h-11 min-w-0 flex-1 rounded-lg border border-black/10 bg-transparent px-3 font-mono text-sm uppercase outline-none focus:border-blue-500 dark:border-white/10"
+              className="min-w-0 flex-1 font-mono uppercase"
             />
-            <button
-              type="submit"
-              disabled={!draft.trim()}
-              className="min-h-11 rounded-lg px-4 text-sm font-medium text-blue-600 hover:bg-blue-500/10 disabled:opacity-40 dark:text-blue-400"
-            >
+            <Button type="submit" variant="soft" disabled={!draft.trim()}>
               {t.privateJoin}
-            </button>
+            </Button>
           </div>
           {invalid && (
-            <p role="alert" className="text-xs text-red-500">
+            <p role="alert" className="text-xs text-bad">
               {t.privateInvalidCode}
             </p>
           )}
         </form>
-      </section>
+      </Card>
     );
   }
 
@@ -104,42 +100,36 @@ export default function PrivateRoomPanel({
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-blue-500/40 bg-blue-500/5 p-4">
+    <Card tone="accent" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-black/70 dark:text-white/70">
+        <h2 className="text-sm font-medium">
           {t.privateTitle} · <span className="font-mono">{formatRoomCode(roomCode)}</span>
         </h2>
-        <button
-          onClick={onLeave}
-          className="min-h-9 shrink-0 rounded-lg px-3 text-sm text-red-500 hover:bg-red-500/10"
-        >
+        <Button variant="danger" size="sm" className="shrink-0" onClick={onLeave}>
           {t.privateLeave}
-        </button>
+        </Button>
       </div>
-      <p className="text-sm text-black/60 dark:text-white/60">{t.privateActiveIntro}</p>
+      <p className="text-sm text-muted">{t.privateActiveIntro}</p>
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
         <QrCode value={link} label={t.privateQrLabel} />
         <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch">
-          <label htmlFor="room-link" className="text-xs text-black/50 dark:text-white/50">
+          <label htmlFor="room-link" className="text-xs text-muted">
             {t.privateLinkLabel}
           </label>
-          <input
+          <Input
             id="room-link"
             readOnly
             value={link}
             onFocus={(event) => event.currentTarget.select()}
-            className="min-h-11 w-full rounded-lg border border-black/10 bg-transparent px-3 font-mono text-xs outline-none dark:border-white/10"
+            className="w-full font-mono text-xs"
           />
           <div>
-            <button
-              onClick={() => void copy()}
-              className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-            >
+            <Button variant="primary" onClick={() => void copy()}>
               {copied ? t.textCopied : t.privateCopyLink}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

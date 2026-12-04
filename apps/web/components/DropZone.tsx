@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useI18n } from "@/lib/i18n/context";
+import { cn } from "@/lib/cn";
 
 // Dropping and pasting are handled for the whole page (see page.tsx); this
 // zone shows the state and offers click / keyboard selection.
@@ -30,13 +31,14 @@ export default function DropZone({
           inputRef.current?.click();
         }
       }}
-      className={`flex cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-10 text-center transition ${
+      className={cn(
+        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed p-10 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-accent",
         disabled
-          ? "cursor-not-allowed border-black/10 text-black/30 dark:border-white/10 dark:text-white/30"
+          ? "cursor-not-allowed border-line text-muted/60"
           : dragging
-            ? "border-blue-500 bg-blue-500/10"
-            : "border-black/20 hover:border-black/30 dark:border-white/20 dark:hover:border-white/30"
-      }`}
+            ? "border-accent bg-accent-soft"
+            : "border-accent/40 bg-accent-soft/50 hover:border-accent hover:bg-accent-soft",
+      )}
     >
       <input
         ref={inputRef}

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import { MessageTooLargeError } from "@/lib/webrtc/controlMessage";
+import Button from "./ui/Button";
+import { Textarea } from "./ui/Field";
 
 export type StagedText = { text: string; nonce: number };
 
@@ -47,7 +49,7 @@ export default function TextSharePanel({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-end gap-2">
-        <textarea
+        <Textarea
           value={draft}
           rows={2}
           onChange={(event) => {
@@ -56,7 +58,7 @@ export default function TextSharePanel({
           }}
           disabled={disabled}
           placeholder={disabled ? t.textPlaceholderDisabled : t.textPlaceholder}
-          className="min-h-12 flex-1 resize-y rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50 dark:border-white/10"
+          className="flex-1 resize-y"
           onKeyDown={(event) => {
             // Enter sends, Shift+Enter inserts a newline; ignore Enter that confirms IME input.
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -65,17 +67,13 @@ export default function TextSharePanel({
             }
           }}
         />
-        <button
-          disabled={disabled || sending || !draft.trim()}
-          onClick={() => void submit()}
-          className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white disabled:opacity-40"
-        >
+        <Button variant="primary" disabled={disabled || sending || !draft.trim()} onClick={() => void submit()}>
           {t.textSend}
-        </button>
+        </Button>
       </div>
 
       {failed && (
-        <p role="alert" className="text-xs text-red-500">
+        <p role="alert" className="text-xs text-bad">
           {failed === "too-long" ? t.textTooLong : t.textSendFailed}
         </p>
       )}

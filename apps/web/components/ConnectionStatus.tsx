@@ -2,21 +2,19 @@
 
 import type { RoomStatus } from "@/lib/useRoom";
 import { useI18n } from "@/lib/i18n/context";
+import { cn } from "@/lib/cn";
+import Pill from "./ui/Pill";
 
-const DOT: Record<RoomStatus, string> = {
-  connecting: "bg-amber-500 animate-pulse",
-  connected: "bg-emerald-500",
-  disconnected: "bg-red-500",
-};
+const TONE = { connecting: "warn", connected: "good", disconnected: "bad" } as const;
 
 export default function ConnectionStatus({ status }: { status: RoomStatus }) {
   const { t } = useI18n();
   const label =
     status === "connected" ? t.statusConnected : status === "connecting" ? t.connecting : t.connectionLost;
   return (
-    <span role="status" className="flex items-center gap-1.5 text-xs">
-      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${DOT[status]}`} />
+    <Pill role="status" tone={TONE[status]}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full bg-current", status === "connecting" && "animate-pulse")} />
       {label}
-    </span>
+    </Pill>
   );
 }

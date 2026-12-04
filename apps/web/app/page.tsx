@@ -20,6 +20,7 @@ import SendPanel, { type SendTab } from "@/components/SendPanel";
 import DeviceName from "@/components/DeviceName";
 import ConnectionStatus from "@/components/ConnectionStatus";
 import PrivateRoomPanel from "@/components/PrivateRoomPanel";
+import Button from "@/components/ui/Button";
 import { generateRoomCode, getRoomCode, setRoomCode, subscribeRoomCode } from "@/lib/privateRoom";
 
 function getServerIdentitySnapshot(): Identity | null {
@@ -77,14 +78,14 @@ export default function Page() {
           </div>
           <LanguageSwitcher />
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-black/60 dark:text-white/60">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           <DeviceName name={identity?.displayName ?? null} onRename={renameIdentity} />
           {identity && <ConnectionStatus status={room.status} />}
         </div>
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-black/60 dark:text-white/60">
+        <h2 className="text-sm font-medium text-muted">
           {roomCode ? t.sectionPeersPrivate : t.sectionPeers}
         </h2>
         <PeerList
@@ -93,7 +94,7 @@ export default function Page() {
           onSelect={setSelectedConnectionId}
           privateRoom={roomCode !== null}
         />
-        <p className="text-xs text-black/40 dark:text-white/40">{roomCode ? t.peersNoticePrivate : t.peersNotice}</p>
+        <p className="text-xs text-muted/80">{roomCode ? t.peersNoticePrivate : t.peersNotice}</p>
       </section>
 
       <PrivateRoomPanel
@@ -116,14 +117,11 @@ export default function Page() {
       {transfers.transferList.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-black/60 dark:text-white/60">{t.sectionTransfers}</h2>
+            <h2 className="text-sm font-medium text-muted">{t.sectionTransfers}</h2>
             {transfers.hasFinishedTransfers && (
-              <button
-                onClick={transfers.clearFinished}
-                className="min-h-9 px-2 text-sm text-blue-600 hover:underline dark:text-blue-400"
-              >
+              <Button variant="soft" size="sm" onClick={transfers.clearFinished}>
                 {t.transfersClear}
-              </button>
+              </Button>
             )}
           </div>
           <TransferProgress transfers={transfers.transferList} onCancel={transfers.cancelTransfer} />
@@ -133,7 +131,7 @@ export default function Page() {
       <Faq />
 
       {pageDragging && (
-        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center border-4 border-dashed border-blue-500/60 bg-blue-500/10">
+        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center border-4 border-dashed border-accent/60 bg-accent-soft/60">
           <p className="rounded-xl bg-background px-4 py-2 text-sm font-medium shadow-lg">
             {selectedPeer ? t.dropOverlay(selectedPeer.displayName) : t.dropDisabled}
           </p>

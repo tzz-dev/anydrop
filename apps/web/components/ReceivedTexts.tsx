@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { linkify } from "@/lib/linkify";
 import { useI18n } from "@/lib/i18n/context";
+import Button from "./ui/Button";
+import Card from "./ui/Card";
 
 export interface ReceivedTextView {
   textId: string;
@@ -38,16 +40,13 @@ export default function ReceivedTexts({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium text-black/60 dark:text-white/60">{t.sectionReceivedTexts}</h2>
+      <h2 className="text-sm font-medium text-muted">{t.sectionReceivedTexts}</h2>
       {/* A live region so screen readers announce newly received text. */}
       <div role="log" aria-live="polite" className="flex flex-col gap-2">
         {[...texts].reverse().map((item) => (
-          <div
-            key={item.textId}
-            className="flex items-start justify-between gap-3 rounded-xl border border-black/10 p-3 text-sm dark:border-white/10"
-          >
+          <Card key={item.textId} className="flex items-start justify-between gap-3 p-3 text-sm sm:p-3">
             <div className="min-w-0">
-              <p className="text-xs text-black/50 dark:text-white/50">{t.textFrom(item.senderName)}</p>
+              <p className="text-xs text-muted">{t.textFrom(item.senderName)}</p>
               <p className="whitespace-pre-wrap break-words">
                 {linkify(item.text).map((part, index) =>
                   part.type === "link" ? (
@@ -56,7 +55,7 @@ export default function ReceivedTexts({
                       href={part.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 underline dark:text-blue-400"
+                      className="text-accent underline"
                     >
                       {part.value}
                     </a>
@@ -67,20 +66,14 @@ export default function ReceivedTexts({
               </p>
             </div>
             <div className="flex shrink-0 flex-col items-end">
-              <button
-                onClick={() => void copy(item)}
-                className="min-h-9 px-2 text-sm text-blue-600 hover:underline dark:text-blue-400"
-              >
+              <Button variant="soft" size="sm" onClick={() => void copy(item)}>
                 {copiedId === item.textId ? t.textCopied : t.textCopy}
-              </button>
-              <button
-                onClick={() => onDelete(item.textId)}
-                className="min-h-9 px-2 text-sm text-black/50 hover:underline dark:text-white/50"
-              >
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => onDelete(item.textId)}>
                 {t.textDelete}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         ))}
       </div>
     </section>

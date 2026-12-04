@@ -2,6 +2,9 @@
 
 import { estimateTransfer, formatBytes, formatDuration } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { cn } from "@/lib/cn";
+import Button from "./ui/Button";
+import Card from "./ui/Card";
 
 export interface TransferView {
   transferId: string;
@@ -40,31 +43,34 @@ export default function TransferProgress({
             ? estimateTransfer(transfer.bytesDone, transfer.size, transfer.startedAt, transfer.updatedAt)
             : null;
         return (
-          <div key={transfer.transferId} className="rounded-xl border border-black/10 p-4 dark:border-white/10">
+          <Card key={transfer.transferId} className="p-4 sm:p-4">
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0 truncate font-medium">
                 {transfer.direction === "send" ? t.transferSend : t.transferReceive} · {transfer.name}
               </span>
-              <span className="shrink-0 text-black/50 dark:text-white/50">{t.transferStatus[transfer.status]}</span>
+              <span className="shrink-0 text-muted">{t.transferStatus[transfer.status]}</span>
             </div>
-            <p className="truncate text-xs text-black/50 dark:text-white/50">{transfer.peerName}</p>
+            <p className="truncate text-xs text-muted">{transfer.peerName}</p>
             <div
               role="progressbar"
               aria-label={transfer.name}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={transfer.status === "complete" ? 100 : percent}
-              className="mt-2 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
+              className="mt-2 h-2 overflow-hidden rounded-full bg-line"
             >
               <div
-                className="h-full rounded-full bg-blue-600 transition-all"
+                className={cn(
+                  "h-full rounded-full transition-all",
+                  transfer.status === "complete" ? "bg-good" : transfer.status === "error" ? "bg-bad" : "bg-accent",
+                )}
                 style={{ width: `${transfer.status === "complete" ? 100 : percent}%` }}
               />
             </div>
             {transfer.status === "error" && transfer.error && (
-              <p className="mt-1 break-words text-xs text-red-500">{transfer.error}</p>
+              <p className="mt-1 break-words text-xs text-bad">{transfer.error}</p>
             )}
-            <div className="mt-1 flex items-center justify-between text-xs text-black/50 dark:text-white/50">
+            <div className="mt-1 flex items-center justify-between text-xs text-muted">
               <span>
                 {formatBytes(transfer.bytesDone)} / {formatBytes(transfer.size)}
                 {estimate && (
@@ -75,12 +81,12 @@ export default function TransferProgress({
                 )}
               </span>
               {(transfer.status === "in-progress" || transfer.status === "awaiting-accept") && (
-                <button onClick={() => onCancel(transfer)} className="min-h-9 px-2 text-sm text-red-500 hover:underline">
+                <Button variant="danger" size="sm" onClick={() => onCancel(transfer)}>
                   {t.transferCancel}
-                </button>
+                </Button>
               )}
             </div>
-          </div>
+          </Card>
         );
       })}
     </div>

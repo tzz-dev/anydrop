@@ -2,6 +2,7 @@
 
 import type { PeerInfo } from "@anydrop/protocol";
 import { useI18n } from "@/lib/i18n/context";
+import { cn } from "@/lib/cn";
 import DeviceAvatar from "./DeviceAvatar";
 
 export default function PeerList({
@@ -19,7 +20,7 @@ export default function PeerList({
 
   if (peers.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/10 p-10 text-center text-sm text-black/50 dark:border-white/10 dark:text-white/50">
+      <div className="flex flex-col items-center justify-center gap-1 rounded-card border border-dashed border-line bg-surface p-10 text-center text-sm text-muted">
         <p>{privateRoom ? t.peersEmptyPrivateTitle : t.peersEmptyTitle}</p>
         <p>{privateRoom ? t.peersEmptyPrivateHint : t.peersEmptyHint}</p>
       </div>
@@ -33,11 +34,12 @@ export default function PeerList({
           key={peer.connectionId}
           aria-pressed={selectedConnectionId === peer.connectionId}
           onClick={() => onSelect(peer.connectionId)}
-          className={`flex flex-col items-center gap-2 rounded-xl border p-4 transition ${
+          className={cn(
+            "flex flex-col items-center gap-2 rounded-card border p-4 outline-none transition focus-visible:ring-2 focus-visible:ring-accent",
             selectedConnectionId === peer.connectionId
-              ? "border-blue-500 bg-blue-500/10"
-              : "border-black/10 hover:border-black/20 dark:border-white/10 dark:hover:border-white/20"
-          }`}
+              ? "border-accent bg-accent-soft shadow-card"
+              : "border-line bg-surface hover:border-accent/50",
+          )}
         >
           <DeviceAvatar id={peer.peerId} name={peer.displayName} />
           <span className="text-sm font-medium">{peer.displayName}</span>
