@@ -15,6 +15,7 @@ import IncomingTransferDialog from "@/components/IncomingTransferDialog";
 import TransferProgress from "@/components/TransferProgress";
 import TextSharePanel, { type StagedText } from "@/components/TextSharePanel";
 import ReceivedTexts from "@/components/ReceivedTexts";
+import OpenElsewhere from "@/components/OpenElsewhere";
 import Faq from "@/components/Faq";
 import SendPanel from "@/components/SendPanel";
 import DeviceName from "@/components/DeviceName";
@@ -128,6 +129,7 @@ export default function Page() {
               privateRoom={roomCode !== null}
               onSelect={setSelectedConnectionId}
             />
+            {identity && roomCode === null && <OpenElsewhere />}
           </Card>
 
           {hasActivity && (

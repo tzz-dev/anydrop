@@ -77,6 +77,9 @@ export interface Dictionary {
     fail: string;
   };
   sectionActivity: string;
+  openElsewhereTitle: string;
+  openElsewhereHint: string;
+  openElsewhereQr: string;
   sendNoTarget: string;
   sendNoTargetHint: string;
   privateTitle: string;
@@ -170,6 +173,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       fail: "失败",
     },
     sectionActivity: "最近活动",
+    openElsewhereTitle: "在另一台设备上打开",
+    openElsewhereHint: "用另一台设备扫码,或把链接发过去。两台设备在同一网络时,它会自动出现在这里。",
+    openElsewhereQr: "本页链接二维码",
     sendNoTarget: "先选择一个设备",
     sendNoTargetHint: "点击上方的设备后即可发送",
     privateTitle: "私密房间",
@@ -267,6 +273,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       fail: "Failed",
     },
     sectionActivity: "Recent activity",
+    openElsewhereTitle: "Open on another device",
+    openElsewhereHint: "Scan the code with another device, or send it the link. On the same network it shows up here automatically.",
+    openElsewhereQr: "QR code for this page",
     sendNoTarget: "Select a device first",
     sendNoTargetHint: "Tap a device above to start sending",
     privateTitle: "Private room",
@@ -364,6 +373,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       fail: "失敗",
     },
     sectionActivity: "最近のアクティビティ",
+    openElsewhereTitle: "別のデバイスで開く",
+    openElsewhereHint: "別のデバイスでコードを読み取るか、リンクを送ってください。同じネットワークなら自動的にここに表示されます。",
+    openElsewhereQr: "このページの QR コード",
     sendNoTarget: "先にデバイスを選択してください",
     sendNoTargetHint: "上のデバイスをタップすると送信できます",
     privateTitle: "プライベートルーム",
