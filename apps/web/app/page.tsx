@@ -157,6 +157,19 @@ export default function Page() {
         />
       </div>
 
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line pt-4 text-sm text-muted">
+        <p>
+          <span translate="no">© anydrop</span> · {t.footerNote}
+        </p>
+        <button
+          type="button"
+          onClick={() => setDrawer("faq")}
+          className="min-h-9 rounded-lg outline-none transition hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          {t.faqTitle}
+        </button>
+      </footer>
+
       {/* An incoming offer is modal too, so side panels step aside while one is waiting. */}
       <Drawer open={drawer === "room" && transfers.incomingOffers.length === 0} onClose={() => setDrawer(null)} title={t.privateTitle}>
         <PrivateRoomPanel
